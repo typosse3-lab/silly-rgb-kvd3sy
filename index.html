@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Bed Customizer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        background: #f3f1ee;
+        color: #111;
+      }
+
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .title {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 0 0 20px;
+        text-align: center;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        padding: 22px;
+      }
+
+      .card h2,
+      .card h3 {
+        margin: 0 0 14px;
+      }
+
+      .preview-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        background: #111;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease,
+          background 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+      button.secondary {
+        background: #f4f4f4;
+        color: #111;
+        border: 1px solid #ddd;
+      }
+      button.active {
+        background: #111;
+        color: #fff;
+      }
+
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .control-card {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+        padding: 18px;
+      }
+
+      .label {
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid #ddd;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 15px;
+        outline: none;
+      }
+
+      input[type="range"] {
+        width: 100%;
+      }
+
+      .part-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .part-btn {
+        background: #fff;
+        color: #111;
+        border: 1px solid #ddd;
+        padding: 12px 10px;
+        border-radius: 14px;
+        font-weight: 700;
+      }
+
+      .part-btn.active {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+
+      .pattern-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .pattern-thumb {
+        position: relative;
+        border-radius: 18px;
+        height: 72px;
+        border: 2px solid #e5e5e5;
+        overflow: hidden;
+        cursor: pointer;
+        background: #f7f4ef;
+      }
+
+      .pattern-thumb.active {
+        border-color: #111;
+      }
+
+      .pattern-name {
+        margin-top: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .pattern-item {
+        cursor: pointer;
+      }
+
+      .swatch-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .swatch {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 2px solid #ddd;
+        cursor: pointer;
+        transition: transform 0.15s ease, border 0.15s ease;
+      }
+
+      .swatch.active {
+        transform: scale(1.1);
+        border-color: #111;
+      }
+
+      .preview-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #exportArea {
+        width: 100%;
+        max-width: 580px;
+        aspect-ratio: 1 / 1;
+        border-radius: 28px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+        margin: 0 auto;
+      }
+
+      .name-tag {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      }
+
+      .bed-stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 320px;
+        height: 470px;
+        transform: translate(-50%, -50%) scale(1);
+        transform-origin: center center;
+      }
+
+      .mattress {
+        position: absolute;
+        left: 34px;
+        top: 58px;
+        width: 252px;
+        height: 290px;
+        border-radius: 26px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      }
+
+      .duvet-top {
+        position: absolute;
+        left: 20px;
+        top: 214px;
+        width: 280px;
+        height: 110px;
+        border-radius: 28px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      }
+
+      .duvet-bottom {
+        position: absolute;
+        left: 24px;
+        top: 292px;
+        width: 272px;
+        height: 120px;
+        border-radius: 8px 8px 24px 24px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      }
+
+      .pillow {
+        position: absolute;
+        border-radius: 18px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+        transform-origin: center center;
+      }
+
+      #p0 {
+        left: 40px;
+        top: 38px;
+        width: 110px;
+        height: 72px;
+        transform: rotate(-1.5deg);
+      }
+      #p1 {
+        left: 168px;
+        top: 38px;
+        width: 110px;
+        height: 72px;
+        transform: rotate(0.8deg);
+      }
+      #p2 {
+        left: 52px;
+        top: 112px;
+        width: 116px;
+        height: 68px;
+        transform: rotate(-8deg);
+      }
+      #p3 {
+        left: 170px;
+        top: 115px;
+        width: 114px;
+        height: 67px;
+        transform: rotate(4deg);
+      }
+
+      .help {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.45;
+        margin-top: 8px;
+      }
+
+      .scale-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: #666;
+        margin-top: 6px;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .part-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          padding: 14px;
+        }
+        .title {
+          font-size: 26px;
+        }
+        .pattern-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .part-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .preview-card-header {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1 class="title">Mini Bed Customizer</h1>
+
+      <div class="layout">
+        <div class="card">
+          <div class="preview-card-header">
+            <h2 style="margin: 0">미니어처 침대 커스텀</h2>
+            <div class="button-row">
+              <button class="secondary" id="resetBtn">초기화</button>
+              <button id="saveBtn">PNG 저장</button>
+            </div>
+          </div>
+
+          <div class="preview-wrap">
+            <div id="exportArea">
+              <div class="name-tag" id="nameTag">시은이의 선물</div>
+
+              <div class="bed-stage" id="bedStage">
+                <div class="mattress" id="mattress"></div>
+
+                <div class="pillow" id="p0"></div>
+                <div class="pillow" id="p1"></div>
+                <div class="pillow" id="p2"></div>
+                <div class="pillow" id="p3"></div>
+
+                <div class="duvet-top" id="duvetTop"></div>
+                <div class="duvet-bottom" id="duvetBottom"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-card">
+            <div class="label">이름</div>
+            <input
+              id="nameInput"
+              type="text"
+              value="시은이의 선물"
+              placeholder="이름을 입력해줘"
+            />
+          </div>
+
+          <div class="control-card">
+            <div class="label">수정할 파트</div>
+            <div class="part-grid" id="partGrid">
+              <button class="part-btn" data-target="mattress">매트리스</button>
+              <button class="part-btn active" data-target="duvet">이불</button>
+              <button class="part-btn" data-target="p0">베개1</button>
+              <button class="part-btn" data-target="p1">베개2</button>
+              <button class="part-btn" data-target="p2">베개3</button>
+              <button class="part-btn" data-target="p3">베개4</button>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="label">패턴 선택</div>
+            <div class="pattern-grid" id="patternGrid"></div>
+          </div>
+
+          <div class="control-card">
+            <div class="label">패브릭 컬러</div>
+            <div class="swatch-wrap" id="fabricPalette"></div>
+          </div>
+
+          <div class="control-card">
+            <div class="label">배경색</div>
+            <div class="swatch-wrap" id="bgPalette"></div>
+          </div>
+
+          <div class="control-card">
+            <div class="label">침대 크기</div>
+            <input
+              id="scaleRange"
+              type="range"
+              min="75"
+              max="125"
+              step="1"
+              value="100"
+            />
+            <div class="scale-value" id="scaleValue">100%</div>
+            <div class="help">
+              완성한 뒤 PNG 저장 눌러서 이미지로 뽑으면 됨.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const fabricPalette = [
+        "#ffffff",
+        "#f8f8f8",
+        "#f3f1ee",
+        "#efe7d7",
+        "#e9dfd7",
+        "#d9d4cc",
+        "#111111",
+        "#2c2c2c",
+        "#3b2a1a",
+        "#5a1f00",
+        "#ffc0cb",
+        "#ff9bb3",
+        "#ff6f91",
+        "#d64a4a",
+        "#ff0000",
+        "#fff6a3",
+        "#ffe08a",
+        "#ffd166",
+        "#f2d2a9",
+        "#b7e28a",
+        "#c7f2a4",
+        "#8fbc8f",
+        "#7ed957",
+        "#4caf7d",
+        "#b8f2e6",
+        "#7ee0d6",
+        "#3dbdb3",
+        "#c9d9f2",
+        "#8db1d9",
+        "#6fa8dc",
+        "#4a7bd6",
+        "#2c3e50",
+        "#20253a",
+        "#1a1f36",
+        "#d7c8f1",
+        "#b39ddb",
+        "#8a6bd1",
+      ];
+
+      const bgPalette = [
+        "#f7f4ef",
+        "#f3f1ee",
+        "#f6efe8",
+        "#f9f7fb",
+        "#edf4ff",
+        "#fff7f7",
+        "#f5faf7",
+        "#f2f2f2",
+        "#e9dfd7",
+        "#dfeaf7",
+        "#fcefdc",
+        "#f8e8ef",
+      ];
+
+      const patternOptions = [
+        { value: "solid", label: "무지" },
+        { value: "stripeThin", label: "얇은 스트라이프" },
+        { value: "stripeWide", label: "굵은 스트라이프" },
+        { value: "smallDot", label: "작은 도트" },
+        { value: "bigDot", label: "큰 도트" },
+        { value: "check", label: "체커" },
+        { value: "grid", label: "그리드" },
+        { value: "wave", label: "웨이브" },
+        { value: "cow", label: "젖소 패턴" },
+        { value: "star", label: "별 패턴" },
+      ];
+
+      const initialConfig = {
+        bg: "#f3f1ee",
+        scale: 100,
+        friendName: "시은이의 선물",
+        duvetType: "stripeThin",
+        duvetColor: "#e8f0fb",
+        mattressType: "solid",
+        mattressColor: "#e9dfd7",
+        pillows: [
+          { type: "solid", color: "#6f1d3d" },
+          { type: "smallDot", color: "#ffffff" },
+          { type: "stripeThin", color: "#edf4ff" },
+          { type: "solid", color: "#9fc7f7" },
+        ],
+      };
+
+      let config = JSON.parse(JSON.stringify(initialConfig));
+      let activeTarget = "duvet";
+
+      const exportArea = document.getElementById("exportArea");
+      const bedStage = document.getElementById("bedStage");
+      const mattress = document.getElementById("mattress");
+      const duvetTop = document.getElementById("duvetTop");
+      const duvetBottom = document.getElementById("duvetBottom");
+      const nameTag = document.getElementById("nameTag");
+      const nameInput = document.getElementById("nameInput");
+      const scaleRange = document.getElementById("scaleRange");
+      const scaleValue = document.getElementById("scaleValue");
+      const partGrid = document.getElementById("partGrid");
+      const patternGrid = document.getElementById("patternGrid");
+      const fabricPaletteWrap = document.getElementById("fabricPalette");
+      const bgPaletteWrap = document.getElementById("bgPalette");
+      const resetBtn = document.getElementById("resetBtn");
+      const saveBtn = document.getElementById("saveBtn");
+
+      function svgDataUrl(svg) {
+        return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+      }
+
+      function getPatternStyle(type, baseColor = "#ffffff") {
+        switch (type) {
+          case "solid":
+            return {
+              backgroundColor: baseColor,
+            };
+
+          case "stripeThin":
+            return {
+              backgroundImage: `repeating-linear-gradient(90deg, #000000 0 2px, ${baseColor} 2px 9px)`,
+              backgroundColor: baseColor,
+            };
+
+          case "stripeWide":
+            return {
+              backgroundImage: `repeating-linear-gradient(90deg, #000000 0 6px, ${baseColor} 6px 18px)`,
+              backgroundColor: baseColor,
+            };
+
+          case "smallDot":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: `radial-gradient(circle, #111111 0 2px, transparent 2.6px)`,
+              backgroundSize: "18px 18px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "bigDot":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: `radial-gradient(circle, #111111 0 5px, transparent 5.8px)`,
+              backgroundSize: "38px 38px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "check":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: `
+              linear-gradient(45deg, rgba(0,0,0,0.9) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.9) 75%, rgba(0,0,0,0.9)),
+              linear-gradient(45deg, rgba(0,0,0,0.9) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.9) 75%, rgba(0,0,0,0.9))
+            `,
+              backgroundSize: "22px 22px",
+              backgroundPosition: "0 0, 11px 11px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "grid":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: `
+              linear-gradient(to right, rgba(0,0,0,0.85) 1.6px, transparent 1.6px),
+              linear-gradient(to bottom, rgba(0,0,0,0.85) 1.6px, transparent 1.6px)
+            `,
+              backgroundSize: "20px 20px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "wave":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: svgDataUrl(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40">
+                <path d="M0 20 Q10 8 20 20 T40 20 T60 20 T80 20" fill="none" stroke="black" stroke-width="2"/>
+              </svg>
+            `),
+              backgroundSize: "80px 40px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "cow":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: svgDataUrl(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+                <rect width="260" height="260" fill="${baseColor}"/>
+                <path d="M20 32 C12 18, 34 2, 70 10 C98 4, 114 18, 110 40 C126 52, 126 84, 96 90 C80 112, 40 110, 20 84 C-2 72, 2 44, 20 32Z" fill="black"/>
+                <path d="M168 26 C182 10, 214 14, 226 36 C250 42, 254 72, 236 86 C224 110, 186 112, 172 92 C146 90, 138 56, 168 26Z" fill="black"/>
+                <path d="M112 126 C130 110, 166 110, 186 132 C212 138, 220 176, 198 194 C174 214, 128 210, 108 190 C78 184, 74 144, 112 126Z" fill="black"/>
+                <path d="M24 174 C38 154, 72 150, 90 168 C118 174, 122 210, 102 226 C82 246, 44 244, 26 224 C0 214, -2 188, 24 174Z" fill="black"/>
+                <path d="M196 182 C212 170, 236 176, 242 196 C252 206, 252 230, 238 238 C226 252, 202 248, 194 232 C178 224, 178 194, 196 182Z" fill="black"/>
+                <path d="M144 214 C158 204, 186 206, 194 220 C210 228, 210 252, 190 258 C178 266, 152 264, 142 252 C124 246, 124 224, 144 214Z" fill="black"/>
+              </svg>
+            `),
+              backgroundSize: "220px 220px",
+              backgroundRepeat: "repeat",
+            };
+
+          case "star":
+            return {
+              backgroundColor: baseColor,
+              backgroundImage: svgDataUrl(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+                <rect width="72" height="72" fill="${baseColor}"/>
+                <polygon points="18,9 20.8,14.8 27.2,15.6 22.6,20 23.8,26.2 18,23.1 12.2,26.2 13.4,20 8.8,15.6 15.2,14.8" fill="#d62027"/>
+                <polygon points="54,24 56.8,29.8 63.2,30.6 58.6,35 59.8,41.2 54,38.1 48.2,41.2 49.4,35 44.8,30.6 51.2,29.8" fill="#d62027"/>
+                <polygon points="28,46 30.8,51.8 37.2,52.6 32.6,57 33.8,63.2 28,60.1 22.2,63.2 23.4,57 18.8,52.6 25.2,51.8" fill="#d62027"/>
+                <circle cx="8" cy="10" r="1.9" fill="#111"/>
+                <circle cx="33" cy="11" r="1.9" fill="#111"/>
+                <circle cx="46" cy="8" r="1.9" fill="#111"/>
+                <circle cx="65" cy="14" r="1.9" fill="#111"/>
+                <circle cx="13" cy="32" r="1.9" fill="#111"/>
+                <circle cx="37" cy="31" r="1.9" fill="#111"/>
+                <circle cx="64" cy="34" r="1.9" fill="#111"/>
+                <circle cx="11" cy="55" r="1.9" fill="#111"/>
+                <circle cx="47" cy="56" r="1.9" fill="#111"/>
+                <circle cx="61" cy="61" r="1.9" fill="#111"/>
+              </svg>
+            `),
+              backgroundSize: "72px 72px",
+              backgroundRepeat: "repeat",
+            };
+
+          default:
+            return {
+              backgroundColor: baseColor,
+            };
+        }
+      }
+
+      function applyStyle(el, styleObj) {
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.backgroundImage = "";
+        el.style.backgroundSize = "";
+        el.style.backgroundRepeat = "";
+        el.style.backgroundPosition = "";
+
+        Object.keys(styleObj).forEach((key) => {
+          el.style[key] = styleObj[key];
+        });
+      }
+
+      function getCurrentType() {
+        if (activeTarget === "duvet") return config.duvetType;
+        if (activeTarget === "mattress") return config.mattressType;
+        return config.pillows[Number(activeTarget.replace("p", ""))].type;
+      }
+
+      function getCurrentColor() {
+        if (activeTarget === "duvet") return config.duvetColor;
+        if (activeTarget === "mattress") return config.mattressColor;
+        return config.pillows[Number(activeTarget.replace("p", ""))].color;
+      }
+
+      function setCurrentType(value) {
+        if (activeTarget === "duvet") {
+          config.duvetType = value;
+        } else if (activeTarget === "mattress") {
+          config.mattressType = value;
+        } else {
+          config.pillows[Number(activeTarget.replace("p", ""))].type = value;
+        }
+        render();
+      }
+
+      function setCurrentColor(value) {
+        if (activeTarget === "duvet") {
+          config.duvetColor = value;
+        } else if (activeTarget === "mattress") {
+          config.mattressColor = value;
+        } else {
+          config.pillows[Number(activeTarget.replace("p", ""))].color = value;
+        }
+        render();
+      }
+
+      function renderPatternGrid() {
+        patternGrid.innerHTML = "";
+
+        patternOptions.forEach((item) => {
+          const wrap = document.createElement("div");
+          wrap.className = "pattern-item";
+
+          const thumb = document.createElement("div");
+          thumb.className =
+            "pattern-thumb" +
+            (getCurrentType() === item.value ? " active" : "");
+          applyStyle(thumb, getPatternStyle(item.value, "#f7f4ef"));
+          thumb.addEventListener("click", () => setCurrentType(item.value));
+
+          const name = document.createElement("div");
+          name.className = "pattern-name";
+          name.textContent = item.label;
+
+          wrap.appendChild(thumb);
+          wrap.appendChild(name);
+          patternGrid.appendChild(wrap);
+        });
+      }
+
+      function renderFabricPalette() {
+        fabricPaletteWrap.innerHTML = "";
+
+        fabricPalette.forEach((color) => {
+          const sw = document.createElement("div");
+          sw.className =
+            "swatch" + (getCurrentColor() === color ? " active" : "");
+          sw.style.background = color;
+          sw.addEventListener("click", () => setCurrentColor(color));
+          fabricPaletteWrap.appendChild(sw);
+        });
+      }
+
+      function renderBgPalette() {
+        bgPaletteWrap.innerHTML = "";
+
+        bgPalette.forEach((color) => {
+          const sw = document.createElement("div");
+          sw.className = "swatch" + (config.bg === color ? " active" : "");
+          sw.style.background = color;
+          sw.addEventListener("click", () => {
+            config.bg = color;
+            render();
+          });
+          bgPaletteWrap.appendChild(sw);
+        });
+      }
+
+      function renderPartButtons() {
+        const buttons = partGrid.querySelectorAll(".part-btn");
+        buttons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.target === activeTarget);
+        });
+      }
+
+      function renderBed() {
+        exportArea.style.background = config.bg;
+        nameTag.textContent = config.friendName || "이름 없는 선물";
+        bedStage.style.transform = `translate(-50%, -50%) scale(${
+          config.scale / 100
+        })`;
+        scaleValue.textContent = `${config.scale}%`;
+
+        applyStyle(
+          mattress,
+          getPatternStyle(config.mattressType, config.mattressColor)
+        );
+        applyStyle(
+          duvetTop,
+          getPatternStyle(config.duvetType, config.duvetColor)
+        );
+        applyStyle(
+          duvetBottom,
+          getPatternStyle(config.duvetType, config.duvetColor)
+        );
+
+        config.pillows.forEach((pillow, idx) => {
+          const el = document.getElementById(`p${idx}`);
+          applyStyle(el, getPatternStyle(pillow.type, pillow.color));
+        });
+      }
+
+      function render() {
+        nameInput.value = config.friendName;
+        scaleRange.value = config.scale;
+        renderPartButtons();
+        renderPatternGrid();
+        renderFabricPalette();
+        renderBgPalette();
+        renderBed();
+      }
+
+      partGrid.addEventListener("click", (e) => {
+        const target = e.target.closest(".part-btn");
+        if (!target) return;
+        activeTarget = target.dataset.target;
+        render();
+      });
+
+      nameInput.addEventListener("input", (e) => {
+        config.friendName = e.target.value;
+        renderBed();
+      });
+
+      scaleRange.addEventListener("input", (e) => {
+        config.scale = Number(e.target.value);
+        renderBed();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        config = JSON.parse(JSON.stringify(initialConfig));
+        activeTarget = "duvet";
+        render();
+      });
+
+      saveBtn.addEventListener("click", async () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "저장 중...";
+
+        try {
+          const canvas = await htmlToImage(exportArea);
+          const link = document.createElement("a");
+          link.download = `${(config.friendName || "mini-bed").trim()}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        } catch (err) {
+          alert("PNG 저장에 실패했어 ㅠ");
+          console.error(err);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "PNG 저장";
+        }
+      });
+
+      async function htmlToImage(node) {
+        const rect = node.getBoundingClientRect();
+        const width = Math.round(rect.width);
+        const height = Math.round(rect.height);
+
+        const data = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${
+          height * 2
+        }">
+          <foreignObject x="0" y="0" width="100%" height="100%" transform="scale(2)">
+            ${new XMLSerializer().serializeToString(node.cloneNode(true))}
+          </foreignObject>
+        </svg>
+      `;
+
+        const img = new Image();
+        const svg = new Blob([data], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svg);
+
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = config.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+
+        URL.revokeObjectURL(url);
+        return canvas;
+      }
+
+      render();
+    </script>
+  </body>
+</html>
